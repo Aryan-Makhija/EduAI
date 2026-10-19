@@ -12,6 +12,9 @@
 
 <br />
 
+# Problem Statement – EduAI
+Learning a new subject often requires learners to gather information from multiple sources, such as textbooks, online articles, and video tutorials. Creating a structured learning path that matches an individual's interests, preferred learning depth, and pace can be time-consuming and challenging. Existing learning platforms often provide predefined courses with limited flexibility, while learners may struggle to find relevant educational videos, organize study materials, and track their learning progress effectively. Additionally, deploying and maintaining learning applications that can handle increasing user traffic reliably presents scalability and availability challenges.
+
 # 🚀 EduAI
 ### Instant, AI-Driven Personalized Course Generation
 
