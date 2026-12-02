@@ -57,12 +57,16 @@ const WorkspaceNavbar = () => {
 
           {/* Action Trigger & Clerk User Button */}
           <div className="hidden sm:flex items-center gap-4">
-            <button className="relative group overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 text-white font-bold text-xs sm:text-sm px-5 py-3 shadow-md shadow-amber-500/20 transition-all hover:scale-[1.02] active:scale-[0.98]">
-              <span className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-200 animate-pulse" />
-                <span>Generate Course</span>
-              </span>
-            </button>
+            <AddnewCourse>
+
+              <button className="relative group overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 text-white font-bold text-xs sm:text-sm px-5 py-3 shadow-md shadow-amber-500/20 transition-all hover:scale-[1.02] active:scale-[0.98]">
+                <span className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-200 animate-pulse" />
+                  <span>Generate Course</span>
+                </span>
+              </button>
+
+            </AddnewCourse>
 
             {/* Clerk User Profile Icon */}
             <div className="flex items-center justify-center pl-1 border-l border-slate-200">
@@ -116,7 +120,7 @@ const WorkspaceNavbar = () => {
                 <span>Generate New AI Course</span>
               </button>
             </AddnewCourse>
-            
+
           </motion.div>
         )}
       </AnimatePresence>

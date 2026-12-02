@@ -78,6 +78,7 @@ export async function GET(req) {
 
 export async function PUT(req) {
     try {
+        const db = getDb()
         const { completedchapters, courseId } = await req.json();
 
         // -----------------------------------------
