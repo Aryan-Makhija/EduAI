@@ -92,7 +92,7 @@ const ExploreCourses = () => {
               <span>Discover Knowledge</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Explore All Courses
+              My Courses
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
               Browse our AI-generated learning paths and start mastering new skills today.
