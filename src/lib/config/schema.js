@@ -5,8 +5,13 @@ const usersTable = pgTable("users", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     name: varchar({ length: 255 }).notNull(),
     email: varchar({ length: 255 }).notNull().unique(),
+    // Current subscription plan
+    plan: varchar({ length: 50 }).notNull().default("free"),
     subscriptionId: varchar(),
-    TotalStudyTime: integer().default(0)
+    TotalStudyTime: integer().default(0),
+
+    // Temporary slots reserved while course layouts are generating
+    reservedCourseSlots: integer().notNull().default(0)
 });
 
 

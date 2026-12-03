@@ -1,38 +1,248 @@
 import { getDb } from "@/lib/config/db";
 import usersTable, { courseTable, enrollCourseTable } from "@/lib/config/schema";
 import { currentUser } from "@clerk/nextjs/server";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq,sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { PLAN_LIMITS } from "@/lib/config/plans";
 
 
 
+
+
+// export async function POST(req) {
+
+//     const db = getDb()
+//     const { courseId } = await req.json();
+//     const user = await currentUser()
+
+
+//     const enrollCourses = await db.select().from(enrollCourseTable).where(and(eq(enrollCourseTable.userEmail, user?.primaryEmailAddress.emailAddress), eq(enrollCourseTable?.cid, courseId)))
+
+//     const course = await db.select().from(courseTable).where(eq(courseTable?.cid, courseId));
+
+//     if (enrollCourses?.length == 0) {
+//         const result = await db.insert(enrollCourseTable).values({
+//             cid: courseId,
+//             userEmail: user.primaryEmailAddress?.emailAddress
+
+//         }).returning(enrollCourseTable)
+
+//         const courseLength = course[0].courseContent?.length
+//         return NextResponse.json({
+//             result,
+//             courseLength
+//         })
+//     }
+
+//     return NextResponse.json({ 'resp': 'Already Enrolled' })
+// }
 
 export async function POST(req) {
+    try {
+        const db = getDb();
 
-    const db = getDb()
-    const { courseId } = await req.json();
-    const user = await currentUser()
+        // 1. Authenticate user
+        const user = await currentUser();
 
+        if (!user) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "Unauthorized user"
+                },
+                { status: 401 }
+            );
+        }
 
-    const enrollCourses = await db.select().from(enrollCourseTable).where(and(eq(enrollCourseTable.userEmail, user?.primaryEmailAddress.emailAddress), eq(enrollCourseTable?.cid, courseId)))
+        const email = user.primaryEmailAddress?.emailAddress;
 
-    const course = await db.select().from(courseTable).where(eq(courseTable?.cid, courseId));
+        if (!email) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "User email not found"
+                },
+                { status: 400 }
+            );
+        }
 
-    if (enrollCourses?.length == 0) {
-        const result = await db.insert(enrollCourseTable).values({
-            cid: courseId,
-            userEmail: user.primaryEmailAddress?.emailAddress
+        // 2. Validate request
+        let body;
 
-        }).returning(enrollCourseTable)
+        try {
+            body = await req.json();
+        } catch {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "Invalid request body"
+                },
+                { status: 400 }
+            );
+        }
 
-        const courseLength = course[0].courseContent?.length
-        return NextResponse.json({
-            result,
-            courseLength
-        })
+        const { courseId } = body || {};
+
+        if (!courseId || typeof courseId !== "string") {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "Valid course ID is required"
+                },
+                { status: 400 }
+            );
+        }
+
+        // 3. Fetch course
+        const courseResult = await db
+            .select()
+            .from(courseTable)
+            .where(eq(courseTable.cid, courseId))
+            .limit(1);
+
+        if (courseResult.length === 0) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "Course not found",
+                    code: "COURSE_NOT_FOUND"
+                },
+                { status: 404 }
+            );
+        }
+
+        const course = courseResult[0];
+
+        // 4. Check whether course content is generated
+        const isCourseGenerated =
+            Array.isArray(course.courseContent) &&
+            course.courseContent.length > 0;
+
+        if (!isCourseGenerated) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "Course content has not been generated yet.",
+                    code: "COURSE_NOT_GENERATED",
+                    courseId: course.cid
+                },
+                { status: 409 }
+            );
+        }
+
+        // 5. Check whether user is already enrolled
+        const existingEnrollment = await db
+            .select()
+            .from(enrollCourseTable)
+            .where(
+                and(
+                    eq(enrollCourseTable.userEmail, email),
+                    eq(enrollCourseTable.cid, courseId)
+                )
+            )
+            .limit(1);
+
+        if (existingEnrollment.length > 0) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "You are already enrolled in this course.",
+                    code: "ALREADY_ENROLLED"
+                },
+                { status: 409 }
+            );
+        }
+
+        // 6. Fetch user's plan
+        const userResult = await db
+            .select()
+            .from(usersTable)
+            .where(eq(usersTable.email, email))
+            .limit(1);
+
+        if (userResult.length === 0) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "User account not found"
+                },
+                { status: 404 }
+            );
+        }
+
+        const dbUser = userResult[0];
+
+        const planConfig = PLAN_LIMITS[dbUser.plan];
+
+        if (!planConfig) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "Invalid subscription plan"
+                },
+                { status: 400 }
+            );
+        }
+
+        const maxEnrollments = planConfig.limits.maxEnrollments;
+
+        // 7. Count user's existing enrollments
+        const enrollmentCountResult = await db
+            .select({
+                count: sql`COUNT(*)`
+            })
+            .from(enrollCourseTable)
+            .where(eq(enrollCourseTable.userEmail, email));
+
+        const currentEnrollments = Number(
+            enrollmentCountResult[0]?.count || 0
+        );
+
+        // 8. Enforce plan enrollment limit
+        if (currentEnrollments >= maxEnrollments) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: `You have reached your ${planConfig.name} plan enrollment limit of ${maxEnrollments} courses.`,
+                    code: "ENROLLMENT_LIMIT_REACHED",
+                    limit: maxEnrollments,
+                    current: currentEnrollments,
+                    plan: dbUser.plan
+                },
+                { status: 403 }
+            );
+        }
+
+        // 9. Create enrollment
+        const result = await db
+            .insert(enrollCourseTable)
+            .values({
+                cid: courseId,
+                userEmail: email
+            })
+            .returning();
+
+        return NextResponse.json(
+            {
+                success: true,
+                message: "Successfully enrolled in course",
+                result,
+                courseLength: course.courseContent.length
+            },
+            { status: 201 }
+        );
+
+    } catch (error) {
+        console.error("Enrollment error:", error);
+
+        return NextResponse.json(
+            {
+                success: false,
+                message: "Failed to enroll in course"
+            },
+            { status: 500 }
+        );
     }
-
-    return NextResponse.json({ 'resp': 'Already Enrolled' })
 }
 
 export async function GET(req) {
@@ -58,19 +268,6 @@ export async function GET(req) {
     return NextResponse.json(result)
 
 }
-
-// export async function PUT(req) {
-//     const { completedchapters, courseId } = await req.json()
-
-//     const user = await currentUser()
-
-//     const result = await db.update(enrollCourseTable).set({
-//         completedChapters: completedchapters
-//     }).where(and(eq(enrollCourseTable.cid, courseId), eq(enrollCourseTable.userEmail, user?.primaryEmailAddress?.emailAddress))).returning(enrollCourseTable)
-
-
-//     return NextResponse.json(result)
-// }
 
 
 

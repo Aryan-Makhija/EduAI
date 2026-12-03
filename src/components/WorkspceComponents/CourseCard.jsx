@@ -26,47 +26,106 @@ const CourseCard = ({ course }) => {
   const totalChapters = Array.isArray(chaptersList) ? chaptersList.length : (course?.noOfChapters || 0)
   const hasContent = totalChapters > 0 || Boolean(course?.courseContent)
 
+  // const onEnrollCourse = async () => {
+  //   if (!targetId) {
+  //     toast.error("Course ID not found.")
+  //     return
+  //   }
+
+  //   setLoading(true)
+  //   try {
+  //     const response = await axios.post("/api/enroll-course", {
+  //       courseId: targetId
+  //     })
+
+
+
+  //     if (response.data.resp) {
+  //       toast.warning("Already Enrolled To Course")
+  //       return;
+  //     }
+
+  //     if (response.data.courseLength > 0) {
+  //       toast.success("Enrolled To Course")
+  //       router.push("/workspace/view-course/" + course?.cid)
+  //       return
+  //     }
+  //     if (response.data.resp) {
+  //       toast.warning("Already Enrolled To Course")
+  //       return
+  //     }
+
+
+
+
+
+  //   } catch (err) {
+  //     console.error(err?.message || err)
+  //     toast.error("Failed to enroll. Please try again.")
+  //   } finally {
+  //     setLoading(false)
+  //   }
+  // }
+
+
+
   const onEnrollCourse = async () => {
     if (!targetId) {
-      toast.error("Course ID not found.")
-      return
+      toast.error("Course ID not found.");
+      return;
     }
 
-    setLoading(true)
+    setLoading(true);
+
     try {
       const response = await axios.post("/api/enroll-course", {
         courseId: targetId
-      })
+      });
 
+      if (response.data.success) {
+        toast.success("Enrolled To Course");
 
-
-      if (response.data.resp) {
-        toast.warning("Already Enrolled To Course")
+        router.push("/workspace/view-course/" + targetId);
         return;
       }
 
-      if (response.data.courseLength > 0) {
-        toast.success("Enrolled To Course")
-        router.push("/workspace/view-course/" + course?.cid)
-        return
-      }
-      if (response.data.resp) {
-        toast.warning("Already Enrolled To Course")
-        return
-      }
-
-
-
-
-
     } catch (err) {
-      console.error(err?.message || err)
-      toast.error("Failed to enroll. Please try again.")
-    } finally {
-      setLoading(false)
-    }
-  }
+      const errorData = err.response?.data;
+      const errorCode = errorData?.code;
 
+      switch (errorCode) {
+        case "COURSE_NOT_GENERATED":
+          toast.info("Generate your course before enrolling.");
+
+          // Navigate to the course page to generate or delete it
+          router.push("/workspace/edit-course/" + targetId);
+          break;
+
+        case "ALREADY_ENROLLED":
+          toast.warning("Already Enrolled To Course");
+
+          // User is already enrolled, so open the course
+          router.push("/workspace/view-course/" + targetId);
+          break;
+
+        case "ENROLLMENT_LIMIT_REACHED":
+          toast.error(errorData.message);
+          break;
+
+        case "COURSE_NOT_FOUND":
+          toast.error("Course not found.");
+          break;
+
+        default:
+          console.error("Enrollment error:", err);
+          toast.error(
+            errorData?.message || "Failed to enroll. Please try again."
+          );
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <motion.div
       whileHover={{ y: -4 }}
