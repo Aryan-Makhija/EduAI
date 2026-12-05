@@ -35,6 +35,7 @@ import {
 
 import Footer from "@/components/HomePage/Footer";
 import MobileMenu from "@/components/HomePage/MobileMenu";
+import PricingSection from "@/components/HomePage/Pricing";
 
 
 // Background floating icons
@@ -174,6 +175,7 @@ export default function Home() {
             <a href="#features" className="hover:text-amber-600 transition-colors">Features</a>
             <a href="#how" className="hover:text-amber-600 transition-colors">How It Works</a>
             <a href="#courses" className="hover:text-amber-600 transition-colors">Explore Tracks</a>
+            <a href="#pricing" className="hover:text-amber-600 transition-colors">Pricing</a>
             <a href="#faq" className="hover:text-amber-600 transition-colors">FAQ</a>
           </nav>
 
@@ -705,6 +707,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* =================== Pricing =================== */}
+      <PricingSection id="pricing"  ></PricingSection>
 
       {/* ================= FAQ SECTION ================= */}
       <section id="faq" className="py-20 max-w-3xl mx-auto px-6">
