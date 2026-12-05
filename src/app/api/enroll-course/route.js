@@ -7,36 +7,6 @@ import { PLAN_LIMITS } from "@/lib/config/plans";
 
 
 
-
-
-// export async function POST(req) {
-
-//     const db = getDb()
-//     const { courseId } = await req.json();
-//     const user = await currentUser()
-
-
-//     const enrollCourses = await db.select().from(enrollCourseTable).where(and(eq(enrollCourseTable.userEmail, user?.primaryEmailAddress.emailAddress), eq(enrollCourseTable?.cid, courseId)))
-
-//     const course = await db.select().from(courseTable).where(eq(courseTable?.cid, courseId));
-
-//     if (enrollCourses?.length == 0) {
-//         const result = await db.insert(enrollCourseTable).values({
-//             cid: courseId,
-//             userEmail: user.primaryEmailAddress?.emailAddress
-
-//         }).returning(enrollCourseTable)
-
-//         const courseLength = course[0].courseContent?.length
-//         return NextResponse.json({
-//             result,
-//             courseLength
-//         })
-//     }
-
-//     return NextResponse.json({ 'resp': 'Already Enrolled' })
-// }
-
 export async function POST(req) {
     try {
         const db = getDb();
@@ -269,10 +239,6 @@ export async function GET(req) {
 
 }
 
-
-
-
-
 export async function PUT(req) {
     try {
         const db = getDb()
@@ -477,3 +443,7 @@ function parseDuration(duration) {
 
     return hours * 60 * 60 + minutes * 60;
 }
+
+
+
+

@@ -223,7 +223,16 @@ export default function WorkSpace() {
   //   const title = (course?.name || course?.courseJson?.course?.name || '').toLowerCase()
   //   const description = (course?.courseJson?.course?.description || '').toLowerCase()
 
+  const planusage = async () => {
+    const result = await fetch("/api/plan-usage")
 
+    const data = await result.json()
+    console.log(data)
+  }
+
+  useEffect(() => {
+    planusage()
+  }, [])
 
   // })
   return (

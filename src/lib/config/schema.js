@@ -1,5 +1,5 @@
 import { primaryKey } from "drizzle-orm/gel-core";
-import { boolean, integer, json, pgTable, time, varchar } from "drizzle-orm/pg-core";
+import { boolean, integer, json, pgTable, time, varchar, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 const usersTable = pgTable("users", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -44,3 +44,54 @@ export const enrollCourseTable = pgTable('enrollCourse', {
 })
 
 export default usersTable
+
+
+
+
+// Assumes usersTable is already defined above.
+
+export const courseGenerationRequests = pgTable(
+    "course_generation_requests",
+    {
+        id: integer()
+            .primaryKey()
+            .generatedAlwaysAsIdentity(),
+
+        userEmail: varchar("userEmail")
+            .notNull()
+            .references(() => usersTable.email),
+
+        requestId: varchar("requestId", { length: 36 })
+            .notNull(),
+
+        requestHash: varchar("requestHash", { length: 64 })
+            .notNull(),
+
+        courseId: varchar("courseId")
+            .notNull(),
+
+        status: varchar({ length: 20 })
+            .notNull()
+            .default("pending"),
+
+        errorCode: varchar("errorCode", { length: 100 }),
+
+        errorMessage: varchar("errorMessage"),
+
+        createdAt: timestamp("createdAt", {
+            withTimezone: true
+        })
+            .defaultNow()
+            .notNull(),
+
+        updatedAt: timestamp("updatedAt", {
+            withTimezone: true
+        })
+            .defaultNow()
+            .notNull()
+    },
+    (table) => [
+        uniqueIndex("course_generation_user_request_unique")
+            .on(table.userEmail, table.requestId)
+    ]
+);
