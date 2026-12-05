@@ -1,13 +1,6 @@
 
 import { getDb } from "@/lib/config/db";
 import { PLAN_LIMITS } from "@/lib/config/plans";
-// import {
-//     usersTable,
-//     courseTable,
-//     enrollCourseTable
-// } from "@/lib/config/schema";
-
-// import { PLAN_LIMITS } from "@/lib/config/plan-limits";
 import usersTable, { courseTable, enrollCourseTable } from "@/lib/config/schema";
 
 import { currentUser } from "@clerk/nextjs/server";
