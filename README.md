@@ -33,6 +33,9 @@ Learning new subjects often requires aggregating information across disparate so
 * **NGINX Load Balancing**: Configured reverse proxy for high availability and load distribution across container instances.
 * **Docker Containerized**: Multi-stage builds and Docker Compose integration for consistent deployment across environments.
 * **Interactive Learning Workflows**: Allows users to read material, consume media, mark chapters complete, and track progress visually.
+* **Explore All Courses**: Browse available, fully generated courses and discover learning content beyond courses created by the user.
+* **Plan-Based Usage Limits**: A free package controls course creation, chapters per course, and course enrollments.
+* **My Plan Dashboard**: Users can review their current plan and monitor course and enrollment usage against their limits.
 
 ---
 
@@ -67,6 +70,44 @@ Learning new subjects often requires aggregating information across disparate so
 * Protected routes, server-side authorization checks, and session management.
 * User profile customization and saved course history.
 
+### 🌍 Explore All Courses
+* Dedicated course discovery page for browsing available, fully generated courses.
+* Helps users find courses created by other learners and explore additional subjects.
+* Separates course discovery from the user's personal course workspace.
+
+### 💳 Pricing & Free Package Limits
+* Includes a Free package with usage limits enforced by the backend.
+* Free users can create up to **2 courses**.
+* Each course can contain up to **10 chapters**.
+* Users can enroll in up to **2 courses**.
+* Course creation and enrollment limits are checked on the server, rather than relying only on frontend restrictions.
+* Course usage is based on the user's saved course records. Deleting a course releases that course slot.
+* Enrollment usage is based on active enrollment records. Unenrolling from a course releases an enrollment slot.
+* Generating content for an existing course layout does not consume an additional course slot.
+* Paid packages are planned for a future release; paid-plan pricing and limits are not currently available.
+
+### 📊 My Plan – Usage Tracking
+* Dedicated My Plan page showing the user's current subscription package.
+* Displays course and enrollment usage against the limits of the active plan.
+* Shows the maximum chapter count allowed per course.
+* Helps users understand their remaining usage without duplicating plan statistics across the main dashboard.
+
+---
+
+# 💰 Plans & Usage Limits
+
+EduAI currently provides a Free package. The limits below are enforced by the application for each user.
+
+| Feature | Free Package Limit |
+| :--- | :--- |
+| Course creation | 2 courses |
+| Chapters per course | 10 chapters |
+| Course enrollments | 2 enrollments |
+
+Usage is calculated from the user's course and enrollment records. Deleting a course or removing an enrollment releases the corresponding usage slot. Creating course content from an already-saved layout does not count as creating another course.
+
+The **My Plan** page provides a view of the active package, current usage, and configured limits. Paid packages are planned, but their pricing and entitlements have not yet been released.
+
 ---
 
 # 🛠️ Tech Stack
@@ -95,6 +136,8 @@ eduai/
 │   ├── dashboard/          # User dashboard and course overview
 │   ├── create-course/      # Course generation flow and forms
 │   ├── course/[courseId]/  # Course details and chapter viewer
+│   ├── explore-courses/    # Browse available generated courses
+│   ├── my-plan/             # Current plan and usage tracking
 │   └── api/                # Internal API route handlers
 ├── components/             # Reusable UI & Shadcn components
 ├── db/                     # Drizzle ORM schema & connection setup
